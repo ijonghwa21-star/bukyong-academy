@@ -11,7 +11,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
 
 /* 손님에게 보내는 매물은 반드시 이 목록의 항목만 고른다. 상세 주소, 소유자, 메모는 여기에 넣지 않는다 */
 const PUBLIC = `l.id, l.title, l.category, l.subject, l.progress, l.deal, l.sido, l.sigungu, l.dong, l.sale_price, l.deposit, l.rent, l.vat, l.premium_mode,
-  case when l.premium_mode = '금액' then l.premium end as premium, l.maintenance, l.students, case when l.profit_public then l.profit else '' end as profit, l.area, l.floor, l.total_floors,
+  case when l.premium_mode in ('금액', '절충') then l.premium end as premium, l.maintenance, l.students, case when l.profit_public then l.profit else '' end as profit, l.area, l.floor, l.total_floors,
   l.building_use, l.approved_on, l.move_in, l.parking, l.direction, l.description, l.photo_mode, l.featured, l.created_at, l.updated_at,
   (select p.id from photos p where p.listing_id = l.id and (l.photo_mode = 'all' or (l.photo_mode = 'some' and p.is_public)) order by p.sort limit 1) as cover`;
 

@@ -6,7 +6,7 @@ export function won(v: number | null | undefined) {
   return e ? (m ? `${n(e)}억 ${n(m)}만원` : `${n(e)}억원`) : `${n(m)}만원`;
 }
 type P = { deal: string; sale_price: number | null; deposit: number | null; rent: number | null; vat: string; premium_mode: string; premium: number | null };
-export const premium = (l: Pick<P, 'premium_mode' | 'premium'>) => l.premium_mode === '금액' && l.premium !== null ? won(l.premium) : l.premium_mode === '없음' ? '없음' : '상담';
+export const premium = (l: Pick<P, 'premium_mode' | 'premium'>) => l.premium_mode === '금액' && l.premium !== null ? won(l.premium) : l.premium_mode === '절충' ? (l.premium === null ? '절충' : `${won(l.premium)} (절충 가능)`) : l.premium_mode === '없음' ? '없음' : '상담';
 const vat = (v: string) => v ? ` (부가세 ${v})` : '';
 export const headline = (l: P): [string, string][] => l.deal === '매매' ? [['매매가', l.sale_price === null ? '상담' : won(l.sale_price) + vat(l.vat)]]
   : [['보증금', l.deposit === null ? '상담' : won(l.deposit)], ['월세', l.rent === null ? '상담' : won(l.rent) + vat(l.vat)]];

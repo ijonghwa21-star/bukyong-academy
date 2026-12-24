@@ -40,6 +40,15 @@ export async function saveListing(id: number | null, from: number | null, fd: Fo
     return { go: '/admin/listings' };
   });
 }
+/** 매물 여러 건의 공개 상태를 한 번에 바꾼다 */
+export async function setListingStatus(ids: number[], status: string): Promise<Result> {
+  return admin(async () => {
+    if (!Array.isArray(ids) || !ids.length || ids.length > 2000 || !ids.every(isId)) throw new Notice('매물을 먼저 골라 주세요.');
+    if (!(STATUSES as readonly string[]).includes(status)) throw new Notice('공개 상태를 골라 주세요.');
+    const r = await query('update listings set status = $1, updated_at = now() where id = any($2::int[]) returning id', [status, ids]);
+    return { done: `${r.length}건을 "${status}" 상태로 바꿨습니다.` };
+  });
+}
 export async function deleteListing(id: number): Promise<Result> {
   return admin(async () => {
     const ids = (await query<{ id: string }>('select id from photos where listing_id = $1', [id])).map((p) => p.id);

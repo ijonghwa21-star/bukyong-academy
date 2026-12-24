@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LinkSelect } from '@/components/auto-select';
+import { Hero } from '@/components/hero';
 import { RegionList } from '@/components/region-list';
 import { ListingCards, ListingTable } from '@/components/listing-list';
 import { featuredListings, getSettings, listNotices, searchListings, type Filter } from '@/lib/data';
@@ -36,6 +37,7 @@ export default async function Home(props: Props) {
 
   return <>
     <nav className="cats" aria-label="매물 종류"><div className="wrap">{['', ...CATEGORIES].map((c) => <Link key={c} href={to({ cat: c })} scroll={false} prefetch={false} aria-current={(f.cat ?? '') === c ? 'true' : undefined}>{c || '전체 매물'}</Link>)}</div></nav>
+    <Hero />
     <div className="wrap home">
       <aside className="side-left">
         <section className="box"><h2>공지사항 <Link href="/notices">더보기</Link></h2>{notices.length ? <ul>{notices.map((n) => <li key={n.id}><Link href={`/notices/${n.id}`}>{n.pinned && <b>중요</b>}{n.title}</Link></li>)}</ul> : <p>올라온 공지가 없습니다.</p>}</section>
@@ -44,7 +46,7 @@ export default async function Home(props: Props) {
         {tel && <section className="box ask"><h2>상담 문의</h2><a href={telHref(tel)}>{tel}</a>{s.phone && s.phone !== tel && <p>사무실 {s.phone}</p>}{s.hours && <p>{s.hours}</p>}</section>}
       </aside>
       <div className="maincol">
-        <section aria-labelledby="find"><div className="fh"><h1 id="find">어느 지역 학원 자리를 찾으세요?</h1>
+        <section aria-labelledby="find"><div className="fh"><h2 id="find">어느 지역 학원 자리를 찾으세요?</h2>
           <form className="search" action="/" role="search">{f.cat && <input type="hidden" name="cat" value={f.cat} />}{f.view && <input type="hidden" name="view" value={f.view} />}<input name="q" type="search" key={f.q} defaultValue={f.q} aria-label="매물번호나 동 이름으로 찾기" placeholder="매물번호, 동 이름" /><button>찾기</button></form></div>
           <div className="cols">
             <div className="col"><h2>시·도</h2><RegionList at={f.sido}>{cell('전체', to({ sido: '', sigungu: '', dong: '' }), !f.sido, count())}{Object.keys(REGIONS).map((x) => cell(shortSido(x), to({ sido: x, sigungu: '', dong: '' }), f.sido === x, count(x)))}</RegionList></div>

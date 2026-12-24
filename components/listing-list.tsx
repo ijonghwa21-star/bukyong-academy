@@ -4,7 +4,7 @@ import type { PublicListing } from '@/lib/types';
 
 const regionHref = (l: PublicListing, depth: number) => `/?${new URLSearchParams([['sido', l.sido], ['sigungu', l.sigungu], ['dong', l.dong]].slice(0, depth))}`;
 export function Address({ l, short }: { l: PublicListing; short?: boolean }) {
-  return <span className="adr">{[short ? shortSido(l.sido) : l.sido, l.sigungu, l.dong].map((t, i) => i === 1 && t === '세종시' ? null
+  return <span className="adr">{[short ? shortSido(l.sido) : l.sido, l.sigungu, l.dong].map((t, i) => !t || (i === 1 && t === '세종시') ? null
     : <Link key={i} href={regionHref(l, i + 1)} prefetch={false} title={`${t} 매물 모두 보기`}>{t}</Link>)}</span>;
 }
 const kind = (l: PublicListing) => [l.category, l.subject !== '기타' && l.subject].filter(Boolean).join(' · ');

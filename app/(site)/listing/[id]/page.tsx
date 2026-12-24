@@ -26,6 +26,6 @@ export default async function ListingPage(props: Props) {
       <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <div className="acts">{tel && <a className="btn go" href={telHref(tel)}>{tel} 전화하기</a>}{s.kakao_url && <a className="btn" href={s.kakao_url} target="_blank" rel="noopener">카카오톡으로 문의하기</a>}
         <a className="btn" href={`https://map.naver.com/p/search/${encodeURIComponent(place(l))}`} target="_blank" rel="noopener">네이버 지도에서 동네 보기</a>
-        <Link className="btn" href={`/?${new URLSearchParams({ sido: l.sido, sigungu: l.sigungu, dong: l.dong })}`}>{l.dong} 매물 더 보기</Link></div>
+        <Link className="btn" href={`/?${new URLSearchParams({ sido: l.sido, sigungu: l.sigungu, ...(l.dong && { dong: l.dong }) })}`}>{l.dong || l.sigungu} 매물 더 보기</Link></div>
       <p className="who">{[s.office_name, s.owner && `담당 ${s.owner}`].filter(Boolean).join(' · ')}</p></aside></article>;
 }
