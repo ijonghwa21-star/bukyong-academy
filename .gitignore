@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.data/
+.env*
+!.env.example
+.vercel/
+.claude/
+next-env.d.ts
+*.tsbuildinfo
+_이전자료/
