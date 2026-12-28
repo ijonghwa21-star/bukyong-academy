@@ -1,11 +1,11 @@
 import 'server-only';
 import regions from '@/public/regions.json';
 import { LoginRequired } from './auth';
+import { Notice } from './notice';
 import type { Result } from './types';
 
 export const REGIONS = regions as Record<string, Record<string, string[]>>;
-/** 손님에게 그대로 보여 줘도 되는 안내 */
-export class Notice extends Error {}
+export { Notice };
 
 export function reader(fd: FormData) {
   const raw = (k: string) => { const v = fd.get(k); return typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim() : ''; };

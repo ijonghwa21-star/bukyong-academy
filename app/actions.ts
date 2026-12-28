@@ -1,5 +1,5 @@
 'use server';
-import { checkPassword, checkSetupCode, endSession, hasPassword, setPassword, setupNeedsCode, setupReady, startSession, tooMany } from '@/lib/auth';
+import { guess, checkPassword, checkSetupCode, endSession, hasPassword, setPassword, setupNeedsCode, setupReady, startSession, tooMany } from '@/lib/auth';
 import { insert, query } from '@/lib/db';
 import { attempt, Notice, reader } from '@/lib/form';
 import { CATEGORIES, DEALS, MAX_SUBMISSION_PHOTOS, PURPOSES } from '@/lib/options';
@@ -37,7 +37,7 @@ export async function submitWanted(fd: FormData): Promise<Result> {
     if (fd.get('website')) return { go: '/thanks' };
     const f = reader(fd);
     const row = {
-      source: '홈페이지', name: f.text('name', '이름', 50, true), phone: f.text('phone', '연락처', 50, true), purpose: f.pick('purpose', '구분', PURPOSES), category: f.pick('category', '종류', CATEGORIES),
+      source: '홈페이지', from_site: true, name: f.text('name', '이름', 50, true), phone: f.text('phone', '연락처', 50, true), purpose: f.pick('purpose', '구분', PURPOSES), category: f.pick('category', '종류', CATEGORIES),
       subject: f.text('subject', '과목', 30), wanted_region: f.text('wanted_region', '희망 지역', 200, true), budget: f.text('budget', '가용 자금'), wanted_area: f.text('wanted_area', '희망 면적', 100), message: f.text('message', '원하시는 조건', 3000),
     };
     await guard(fd);
@@ -47,21 +47,19 @@ export async function submitWanted(fd: FormData): Promise<Result> {
 }
 export async function login(fd: FormData): Promise<Result> {
   return attempt(async () => {
-    if (await tooMany('login', 10, 15)) throw new Notice('여러 번 시도하셨습니다. 15분 뒤에 다시 시도해 주세요.');
-    if (!(await checkPassword(String(fd.get('password') ?? '')))) throw new Notice('비밀번호가 맞지 않습니다.');
+    await guess('비밀번호가', () => checkPassword(String(fd.get('password') ?? '')));
     await startSession();
     return { go: '/admin' };
   });
 }
 export async function setup(fd: FormData): Promise<Result> {
   return attempt(async () => {
-    if (await tooMany('login', 10, 15)) throw new Notice('여러 번 시도하셨습니다. 15분 뒤에 다시 시도해 주세요.');
     if (!setupReady()) throw new Notice('버셀 환경 변수 ADMIN_SETUP_CODE 를 12자 이상으로 먼저 정해 주세요.');
     if (!setupNeedsCode() && (await hasPassword())) throw new Notice('이미 비밀번호가 정해져 있습니다.');
-    if (!checkSetupCode(String(fd.get('code') ?? '').trim())) throw new Notice('설정 코드가 맞지 않습니다.');
     const pw = String(fd.get('password') ?? '');
     if (pw.length < 8 || pw.length > 200) throw new Notice('비밀번호는 8자 이상으로 정해 주세요.');
     if (pw !== fd.get('again')) throw new Notice('두 비밀번호가 서로 다릅니다.');
+    if (setupNeedsCode()) await guess('설정 코드가', () => checkSetupCode(String(fd.get('code') ?? '').trim()));
     await setPassword(pw);
     await startSession();
     return { go: '/admin' };

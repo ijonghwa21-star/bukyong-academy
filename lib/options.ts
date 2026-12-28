@@ -10,7 +10,12 @@ export const SUBMISSION_STATUSES = ['새 접수', '확인 중', '매물 등록',
 export const PURPOSES = ['임차·인수 희망', '매수 희망', '기타'] as const;
 export const STAGES = ['신규', '상담 중', '매물 안내', '계약 진행', '계약 완료', '보류'] as const;
 export const MAX_PHOTOS = 20;
+export const MAP_SOURCES = ['네이버 지도', '카카오맵', '직접 그린 약도'] as const;
 export const MAX_SUBMISSION_PHOTOS = 5;
+export const MAX_PARTNERS = 10;
+export const PARTNER_STYLES = ['글', '그림'] as const;
+/** 흰 글자가 잘 읽히는 짙은 색만 둔다 */
+export const PARTNER_COLORS: Record<string, string> = { 남색: '#26397f', 청록: '#0f5558', 초록: '#1f5a38', 벽돌색: '#87301a', 보라: '#4c2f7a', 먹색: '#2b2f3a' };
 
 export type Settings = {
   site_name: string; tagline: string; office_name: string; owner: string; address: string; phone: string; mobile: string;

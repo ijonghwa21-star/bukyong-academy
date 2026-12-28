@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: '부경학원상가',
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#3a57c2' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#3a57c2' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="ko"><body>{children}</body></html>;
 }

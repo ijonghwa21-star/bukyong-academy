@@ -5,7 +5,7 @@ import type { Result } from '@/lib/types';
 
 type Action = (fd: FormData) => Promise<Result>;
 /** 저장 중에는 버튼을 잠그고, 문제가 생기면 적은 내용을 그대로 둔 채 이유를 알려 준다 */
-export function ActionForm({ action, submit, children, className = 'form', after }: { action: Action; submit: string; children: React.ReactNode; className?: string; after?: React.ReactNode }) {
+export function ActionForm({ action, submit, children, className = 'form', after, wait }: { action: Action; submit: string; children: React.ReactNode; className?: string; after?: React.ReactNode; wait?: boolean }) {
   const router = useRouter(); const [busy, start] = useTransition(); const [res, setRes] = useState<Result>({});
   return <form className={className} onSubmit={(e) => {
     e.preventDefault(); const form = e.currentTarget; const fd = new FormData(form); setRes({});
@@ -17,7 +17,7 @@ export function ActionForm({ action, submit, children, className = 'form', after
     });
   }}>{children}
     {res.error && <p className="error" role="alert">{res.error}</p>}{res.done && <p className="ok-msg" role="status">{res.done}</p>}
-    <div className="acts-row"><button className="btn go" disabled={busy}>{busy ? '처리하는 중…' : submit}</button>{after}</div></form>;
+    <div className="acts-row"><button className="btn go" disabled={busy || wait}>{busy ? '처리하는 중…' : submit}</button>{after}</div></form>;
 }
 export function ActionButton({ action, label, ask, className = 'btn' }: { action: () => Promise<Result>; label: string; ask?: string; className?: string }) {
   const router = useRouter(); const [busy, start] = useTransition(); const [error, setError] = useState('');

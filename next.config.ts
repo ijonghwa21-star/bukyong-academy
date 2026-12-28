@@ -4,7 +4,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['pg', '@electric-sql/pglite'],
   // PGlite는 이 컴퓨터에서 시험할 때만 쓰므로 배포 파일에서 뺀다
-  outputFileTracingExcludes: { '/*': ['node_modules/@electric-sql/**', '_이전자료/**', '.data/**'] },
+  outputFileTracingExcludes: { '/*': ['node_modules/@electric-sql/**', '_이전자료/**', '.data/**', '.data-*/**'] },
   experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   async headers() {
     return [{

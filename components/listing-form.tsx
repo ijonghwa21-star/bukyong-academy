@@ -5,13 +5,15 @@ import { CATEGORIES, DEALS, MAX_PHOTOS, PREMIUM_MODES, PROGRESS, STATUSES, VATS 
 import type { Listing, Photo, Result } from '@/lib/types';
 import { ActionButton, ActionForm } from './action-form';
 import { Area, Field, Pick } from './fields';
+import { MapInput } from './map-input';
 import { RegionSelect } from './region-select';
-import { shrink } from './shrink';
+import { uploadPhoto } from './upload';
 
-type Props = { title: string; value: Partial<Listing>; photos: Photo[]; subjects: string[]; from?: { secret: boolean }; action: (fd: FormData) => Promise<Result>; remove?: () => Promise<Result> };
+type Props = { title: string; auto: boolean; value: Partial<Listing>; photos: Photo[]; subjects: string[]; from?: { secret: boolean }; action: (fd: FormData) => Promise<Result>; remove?: () => Promise<Result> };
 const MODES = [['none', '비공개', '"상담 시 보여 드립니다"로 표시'], ['some', '일부 공개', '고른 사진만 보임'], ['all', '전체 공개', '사진이 모두 보임']];
-export function ListingForm({ title, value: v, photos: first, subjects, from, action, remove }: Props) {
-  const [photos, setPhotos] = useState(first); const [mode, setMode] = useState(v.photo_mode ?? 'none'); const [status, setStatus] = useState(v.status ?? '숨김'); const [profitOpen, setProfitOpen] = useState(!!v.profit_public);
+export function ListingForm({ title, auto, value: v, photos: saved, subjects, from, action, remove }: Props) {
+  const first = saved.filter((p) => !p.is_map);
+  const [hide, setHide] = useState(!!v.map_hidden); const [map, setMap] = useState(saved.find((p) => p.is_map)?.id ?? ''); const [photos, setPhotos] = useState(first); const [mode, setMode] = useState(v.photo_mode ?? 'none'); const [status, setStatus] = useState(v.status ?? '숨김'); const [profitOpen, setProfitOpen] = useState(!!v.profit_public);
   const [deal, setDeal] = useState(v.deal || '임대'); const [prem, setPrem] = useState(v.premium_mode || '상담'); const [place, setPlace] = useState([v.sido, v.sigungu, v.dong].filter(Boolean).join(' '));
   const [n, setN] = useState<Record<string, string>>(() => Object.fromEntries((['sale_price', 'deposit', 'rent', 'premium', 'area', 'floor', 'total_floors', 'approved_on', 'move_in', 'parking', 'direction', 'maintenance', 'building_use'] as const).map((k) => [k, v[k] === null || v[k] === undefined ? '' : String(v[k])])));
   const [busy, setBusy] = useState(0); const [msg, setMsg] = useState(''); const count = useRef(first.length);
@@ -23,9 +25,8 @@ export function ListingForm({ title, value: v, photos: first, subjects, from, ac
     count.current += take.length; setBusy((b) => b + take.length); setMsg('');
     for (const f of take) {
       try {
-        const body = await shrink(f, 1800, 0.85); const r = await fetch('/api/admin/photos', { method: 'POST', body, headers: { 'Content-Type': body.type } });
-        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error ?? '사진을 올리지 못했습니다.');
-        setPhotos((c) => [...c, { id: j.id, is_public: false }]);
+        const id = await uploadPhoto(f);
+        setPhotos((c) => [...c, { id, is_public: false }]);
       } catch (e) { count.current--; errs.push((e as Error).message); }
       setBusy((b) => b - 1);
     }
@@ -35,10 +36,10 @@ export function ListingForm({ title, value: v, photos: first, subjects, from, ac
   const open = photos.filter((p) => mode === 'all' || (mode === 'some' && p.is_public)).length;
   const missing = [deal === '매매' ? !n.sale_price && '매매가' : (!n.deposit || !n.rent) && '보증금·월세', !n.area && '전용면적', !n.floor && '해당 층', !n.total_floors && '총 층수', !n.building_use && '건축물 용도', !n.approved_on && '사용승인일', !n.move_in && '입주 가능일', !n.parking && '주차', !n.direction && '방향', !n.maintenance && '관리비'].filter(Boolean);
   const see: [boolean, string, string][] = status !== '공개' ? [[false, '매물 전체', status === '숨김' ? '공개 상태를 "공개"로 바꾸면 보입니다' : '거래가 끝나 목록에서 내려갑니다']]
-    : [[true, '지역', place || '지역을 골라 주세요'], [true, '가격과 건물 정보', '적은 항목만 나옵니다'], [open > 0, '사진', open ? `${photos.length}장 중 ${open}장` : '"상담 시 보여 드립니다"'], [profitOpen, '월순익', profitOpen ? '적은 금액이 나옵니다' : '"상담 시 안내"'], [false, '상세 주소', '관리자만'], [false, '원장님 정보와 메모', '관리자만']];
+    : [[true, '지역', place || '지역을 골라 주세요'], [true, '가격과 건물 정보', '적은 항목만 나옵니다'], [!!map || (auto && !hide), '지도', map ? '넣은 지도 그림이 사진 자리에 나옵니다' : hide ? '숨기기로 했습니다' : auto ? '동네 주변 2km가 자동으로 나옵니다' : '설정에 카카오 지도 키를 넣으면 자동으로 나옵니다'], [open > 0, '사진', open ? `${photos.length}장 중 ${open}장` : '"상담 시 보여 드립니다"'], [profitOpen, '월순익', profitOpen ? '적은 금액이 나옵니다' : '"상담 시 안내"'], [false, '상세 주소', '관리자만'], [false, '원장님 정보와 메모', '관리자만']];
   const money = (label: string, k: string) => <Field label={label} hint={num(k) ? won(num(k)) : '만원'} name={k} inputMode="decimal" defaultValue={n[k]} />;
   return <div className="ed" onInput={change}><h1>{title}</h1>
-    <ActionForm action={action} submit={busy ? '사진을 올리는 중…' : '저장하기'} className="edform" after={remove && <ActionButton action={remove} label="삭제하기" className="btn danger" ask="이 매물과 사진을 삭제할까요? 되돌릴 수 없습니다. 거래가 끝난 매물은 '거래완료'로 바꾸면 기록이 남습니다." />}>
+    <ActionForm action={action} wait={busy > 0} submit={busy ? '사진을 올리는 중…' : '저장하기'} className="edform" after={remove && <ActionButton action={remove} label="삭제하기" className="btn danger" ask="이 매물과 사진, 이전 판을 모두 삭제할까요? 이전 판에 있는 원장님 이름과 연락처까지 지우므로 되돌릴 수 없습니다. 거래가 끝난 매물은 '거래완료'로 바꾸면 기록이 남습니다." />}>
       {from && <section className={`sec ${from.secret ? 'secret' : ''}`}><p>{from.secret && <strong>고객이 비밀매물로 접수한 건입니다. 공개하기 전에 꼭 동의를 받으세요. </strong>}고객이 적은 내용을 옮겨 왔습니다. 제목과 가격을 확인하고, 공개할 내용만 남겨 주세요.</p></section>}
       <section className="sec"><h2>기본 정보</h2><div className="g three"><Field wide label="매물 제목" name="title" required maxLength={100} defaultValue={v.title} placeholder="예: 좌동 학원가 3층, 강의실 5개 영수학원" />
         <Pick label="종류" name="category" options={CATEGORIES} value={v.category || '학원'} /><Pick label="과목" name="subject" options={subjects} value={v.subject} empty="해당 없음" />
@@ -54,8 +55,9 @@ export function ListingForm({ title, value: v, photos: first, subjects, from, ac
       <section className="sec"><h2>건물 정보</h2><div className="g three"><Field label="전용면적" hint={areaText(num('area')) || '㎡'} name="area" inputMode="decimal" defaultValue={n.area} /><Field label="해당 층" name="floor" defaultValue={v.floor} placeholder="예: 3" /><Field label="총 층수" name="total_floors" defaultValue={v.total_floors} placeholder="예: 7" />
         <Field label="건축물 용도" name="building_use" defaultValue={v.building_use} placeholder="예: 제2종 근린생활시설" /><Field label="사용승인일" name="approved_on" defaultValue={v.approved_on} placeholder="예: 1998.05.14" /><Field label="입주 가능일" name="move_in" defaultValue={v.move_in} placeholder="예: 협의" />
         <Field label="주차" name="parking" defaultValue={v.parking} placeholder="예: 건물 총 18대" /><Field label="방향" name="direction" defaultValue={v.direction} placeholder="예: 주출입구 기준 남향" /></div></section>
+      <MapInput auto={auto} hide={hide} onHide={setHide} id={map} source={v.map_source ?? ''} place={place} secret={!!(v.secret || from?.secret)} onChange={setMap} onBusy={(d) => setBusy((b) => b + d)} />
       <section className="sec"><h2>매물 사진</h2><fieldset className="pick"><legend className="sr">사진 공개 방식</legend>{MODES.map(([k, t, d]) => <label key={k}><input type="radio" name="photo_mode" value={k} checked={mode === k} onChange={() => setMode(k)} /><span>{t}<small>{d}</small></span></label>)}</fieldset>
-        <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+        <input type="hidden" name="photos" value={JSON.stringify([...(map ? [{ id: map, is_public: true, is_map: true }] : []), ...photos])} />
         <div className="pics">{photos.map((p, i) => { const on = mode === 'all' || (mode === 'some' && p.is_public); return <figure key={p.id} className={on ? '' : 'dim'}><img src={`/photo/${p.id}`} alt={`매물 사진 ${i + 1}`} />
           <figcaption>{mode === 'some' ? <label className="ck"><input type="checkbox" checked={p.is_public} onChange={(e) => setPhotos(photos.map((x) => x === p ? { ...x, is_public: e.target.checked } : x))} /> 공개</label> : <span>{on ? '공개' : '비공개'}</span>}
             <span>{i > 0 && <button type="button" className="mini" onClick={() => move(i, i - 1)} aria-label={`사진 ${i + 1} 앞으로 옮기기`}>앞으로</button>}<button type="button" className="mini" onClick={() => { count.current--; setPhotos(photos.filter((x) => x !== p)); }} aria-label={`사진 ${i + 1} 빼기`}>빼기</button></span></figcaption></figure>; })}

@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import { submitWanted } from '@/app/actions';
 import { ActionForm } from '@/components/action-form';
 import { Area, Consent, Field, Pick, Trap } from '@/components/fields';
-import { getSettings } from '@/lib/data';
+import { Lines } from '@/components/lines';
+import { getPage, getSettings } from '@/lib/data';
 import { CATEGORIES, PURPOSES } from '@/lib/options';
 export const metadata: Metadata = { title: '매수 등록', description: '찾으시는 학원 자리의 조건을 남겨 주시면 맞는 매물을 알려 드립니다.' };
 export default async function Wanted() {
-  const s = await getSettings();
-  return <section className="wrap narrow"><h1>매수 등록</h1><p className="lead">찾으시는 조건을 남겨 주시면 맞는 매물이 있을 때 연락드리겠습니다. 적어 주신 내용은 중개사만 봅니다.</p>
+  const [s, t] = await Promise.all([getSettings(), getPage()]);
+  return <section className="wrap narrow"><h1>매수 등록</h1><p className="lead"><Lines text={t.wanted_lead} /></p>
     <ActionForm action={submitWanted} submit="매수 등록하기">
       <div className="g"><Field label="이름" name="name" required autoComplete="name" /><Field label="연락처" name="phone" type="tel" required autoComplete="tel" /></div>
       <div className="g three"><Pick label="구분" name="purpose" options={PURPOSES} value={PURPOSES[0]} /><Pick label="종류" name="category" options={CATEGORIES} value="학원" /><Pick label="과목" name="subject" options={s.subjects} empty="상관없음" /></div>

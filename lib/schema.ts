@@ -30,4 +30,22 @@ create table if not exists leads (
   ${t('source', 'name', 'phone', 'purpose', 'category', 'subject', 'wanted_region', 'budget', 'wanted_area', 'next_contact', 'message', 'memo')},
   ${stamps});
 create table if not exists notices (id serial primary key, ${t('title', 'body')}, pinned boolean not null default false, ${stamps});
+create table if not exists versions (
+  id serial primary key, kind text not null, item_id integer not null default 0, data jsonb not null, photos text[] not null default '{}',
+  created_at timestamptz not null default now());
+create index if not exists versions_item on versions (kind, item_id, id desc);
+create index if not exists versions_photos on versions using gin (photos);
+alter table photos add column if not exists is_map boolean not null default false;
+alter table listings add column if not exists map_source text not null default '';
+alter table listings add column if not exists secret boolean not null default false;
+alter table listings add column if not exists map_hidden boolean not null default false;
+create table if not exists partners (
+  id serial primary key, ${t('name', 'job', 'phone', 'place', 'url', 'style', 'color', 'photo', 'alt')},
+  ad boolean not null default false, shown boolean not null default false, sort integer not null default 0, ${stamps});
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 'leads' and column_name = 'from_site') then
+    alter table leads add column from_site boolean not null default false;
+    update leads set from_site = true where source = '홈페이지';
+  end if;
+end $$;
 `;

@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${s.site_name} | ${s.tagline}`, template: `%s | ${s.site_name}` },
     description: `${s.site_name}. ${s.tagline}. 학원, 교습소, 음악·미술학원, 스터디카페 매물을 동네별로 찾아보세요.`,
+    appleWebApp: { title: s.site_name }, // 아이폰 바탕화면에 추가할 때의 이름
     openGraph: { siteName: s.site_name, type: 'website', locale: 'ko_KR' },
   };
 }

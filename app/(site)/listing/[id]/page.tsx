@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AreaMap } from '@/components/area-map';
 import { Gallery } from '@/components/gallery';
 import { Address } from '@/components/listing-list';
-import { getPublicListing, getSettings } from '@/lib/data';
+import { getMapKey, getPublicListing, getSettings } from '@/lib/data';
 import { area, date, floors, headline, place, premium, students, telHref } from '@/lib/format';
 
 type Props = { params: Promise<{ id: string }> };
@@ -16,11 +17,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ListingPage(props: Props) {
   const r = await find(props); if (!r) notFound();
   const l = r.listing; const s = await getSettings(); const tel = s.mobile || s.phone;
+  const mapKey = r.map || l.map_hidden ? '' : await getMapKey(); const auto = !!mapKey && !!l.sigungu;
   const facts = [['권리금', premium(l)], ['월순익', l.profit || '상담 시 안내'], ['현원', students(l.students)], ['전용면적', area(l.area)], ['층수', floors(l)], ['거래 형태', l.deal], ['건축물 용도', l.building_use],
     ['사용승인일', l.approved_on], ['입주 가능일', l.move_in], ['주차', l.parking], ['방향', l.direction], ['관리비', l.maintenance], ['진행 상태', l.progress], ['매물번호', String(l.id)], ['등록일', date(l.created_at)]].filter((x) => x[1]);
   return <article className="wrap dt">
     <header><p className="kind">{[l.category, l.subject !== '기타' && l.subject].filter(Boolean).join(' · ')}</p><h1>{l.title}</h1><Address l={l} /></header>
-    <div><Gallery ids={r.photos} title={l.title} partial={l.photo_mode === 'some'} />
+    <div>{auto && <AreaMap mapKey={mapKey} sido={l.sido} sigungu={l.sigungu} dong={l.dong} />}<Gallery ids={r.photos} title={l.title} mode={l.photo_mode} map={r.map} source={l.map_source} />
       <section className="say"><h2>매물 설명</h2><p>{l.description || '자세한 내용은 전화나 카카오톡으로 문의해 주세요.'}</p></section></div>
     <aside><div className="price">{headline(l).map(([k, v]) => <p key={k}><small>{k}</small>{v}</p>)}</div>
       <dl className="facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

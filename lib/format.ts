@@ -20,4 +20,6 @@ export const shortSido = (s: string) => SHORT[s] ?? s.slice(0, 2);
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
 export const isoDay = (d: Date | string) => day.format(new Date(d));
 export const date = (d: Date | string) => isoDay(d).replaceAll('-', '.');
+const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
+export const stamp = (d: Date | string) => `${date(d)} ${clock.format(new Date(d))}`;
 export const telHref = (t: string) => `tel:${t.replace(/[^\d+]/g, '')}`;

@@ -1,14 +1,9 @@
 import type { Metadata } from 'next';
-import { getSettings } from '@/lib/data';
-export const metadata: Metadata = { title: '개인정보처리방침' };
+import { PolicyText } from '@/components/policy-text';
+import { getPrivacy, getSettings } from '@/lib/data';
+export const metadata: Metadata = { title: '개인정보처리방침', description: '손님의 개인정보를 어떤 목적으로 받고, 얼마나 보관하고, 어떻게 삭제하는지 안내합니다.' };
+/** 기본 글은 lib/page-text.ts 에 있고, 관리자 화면에서 고친 글이 있으면 그 글을 보여 준다 */
 export default async function Privacy() {
-  const s = await getSettings();
-  return <article className="wrap narrow policy"><h1>개인정보처리방침</h1><p>{s.office_name}(이하 사무소)는 「개인정보 보호법」에 따라 손님의 개인정보를 다음과 같이 처리합니다.</p>
-    <h2>1. 수집하는 항목과 목적</h2><ul><li>매물 등록: 이름, 연락처, 학원명, 매물 주소와 내용, 사진. 매물 확인과 중개 상담에 씁니다.</li><li>매수 등록: 이름, 연락처, 희망 조건. 맞는 매물 안내와 중개 상담에 씁니다.</li></ul>
-    <h2>2. 보유 기간</h2><p>상담이 끝나거나 삭제를 요청하시면 지체 없이 삭제합니다. 다만 거래계약서 등 법령에서 보관하도록 정한 자료는 그 기간 동안 보관합니다.</p>
-    <h2>3. 제3자 제공</h2><p>손님의 동의 없이 개인정보를 다른 사람에게 제공하지 않습니다. 법령에 따른 요청이 있는 경우는 예외입니다.</p>
-    <h2>4. 처리 위탁과 국외 보관</h2><p>홈페이지 운영을 위해 Vercel Inc.(홈페이지와 사진 보관)와 데이터베이스 제공업체 Neon의 서비스를 이용합니다. 접수하신 내용은 접수할 때 인터넷을 통해 싱가포르 등 국외에 있는 이 업체들의 서버로 전송되어 위 보유 기간 동안 보관됩니다. 국외 보관을 원하지 않으시면 홈페이지 대신 전화로 접수해 주세요.</p>
-    <h2>5. 손님의 권리</h2><p>언제든지 개인정보를 확인, 정정, 삭제하거나 처리를 멈추도록 요청하실 수 있습니다. 아래 연락처로 말씀해 주시면 바로 처리합니다.</p>
-    <h2>6. 안전 조치</h2><p>접수 내용은 암호화된 연결로 전송되고, 비밀번호로 로그인한 관리자만 볼 수 있습니다. 관리자 로그인 외의 용도로 쿠키를 쓰지 않습니다.</p>
-    <h2>7. 개인정보 보호책임자</h2><p>{s.owner} · {s.phone || s.mobile} · {s.email}</p></article>;
+  const [s, text] = await Promise.all([getSettings(), getPrivacy()]);
+  return <article className="wrap narrow policy"><h1>개인정보처리방침</h1><PolicyText text={text} s={s} /></article>;
 }

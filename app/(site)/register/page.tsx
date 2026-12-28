@@ -4,12 +4,13 @@ import { ActionForm } from '@/components/action-form';
 import { Area, Consent, Field, Pick, Trap } from '@/components/fields';
 import { PhotoInput } from '@/components/photo-input';
 import { RegionSelect } from '@/components/region-select';
-import { getSettings } from '@/lib/data';
+import { Lines } from '@/components/lines';
+import { getPage, getSettings } from '@/lib/data';
 import { CATEGORIES, DEALS, MAX_SUBMISSION_PHOTOS } from '@/lib/options';
 export const metadata: Metadata = { title: '매물 등록', description: '학원, 교습소, 상가를 내놓으실 때 적어 주세요. 접수한 내용은 중개사만 봅니다.' };
 export default async function Register() {
-  const s = await getSettings();
-  return <section className="wrap narrow"><h1>매물 등록</h1><p className="lead">적어 주신 내용은 중개사만 볼 수 있고, 홈페이지에 바로 공개되지 않습니다. 연락드려 확인한 뒤 공개할 내용만 올립니다.</p>
+  const [s, t] = await Promise.all([getSettings(), getPage()]);
+  return <section className="wrap narrow"><h1>매물 등록</h1><p className="lead"><Lines text={t.register_lead} /></p>
     <ActionForm action={submitSale} submit="매물 접수하기">
       <h2>의뢰하시는 분</h2><div className="g three"><Field label="이름" name="name" required autoComplete="name" /><Field label="연락처" name="phone" type="tel" required autoComplete="tel" /><Field label="학원명" name="academy_name" /></div>
       <label className="ck strong"><input type="checkbox" name="secret" /> <span>비밀매물로 신청합니다 <small>홈페이지에 올리지 않고 조용히 진행합니다</small></span></label>
